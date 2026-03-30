@@ -1,12 +1,12 @@
 import prisma from "../../PrismaClient.js";
-import {io} from '../server.js';
+import { io } from "../server.js";
 
 export const getMessages = async (req, res) => {
   try {
-    const { groupId } = req.params; // ✅ FIXED
+    const { groupId } = req.params;
 
     const messages = await prisma.message.findMany({
-      where: { groupId }, // ✅ matches correctly
+      where: { groupId },
       include: {
         sender: { select: { name: true } },
       },
@@ -19,7 +19,7 @@ export const getMessages = async (req, res) => {
       sender: m.sender?.name || "Unknown",
       senderId: m.senderId,
       createdAt: m.createdAt,
-      groupId: m.groupId, // ✅ optional but VERY useful for frontend
+      groupId: m.groupId,
     }));
 
     res.json(formatted);
@@ -33,8 +33,33 @@ export const getMessages = async (req, res) => {
 export const sendMessage = async (req, res) => {
   try {
     const { content, groupId } = req.body;
-    const senderId = req.user?.id || req.body.senderId;
+    const senderId = req.userId;
 
+    if (!content || !groupId) {
+      return res.status(400).json({ error: "Missing data" });
+    }
+
+    // ✅ CHECK MEMBERSHIP CORRECTLY
+    const group = await prisma.group.findUnique({
+      where: { id: groupId },
+      include: {
+        members: {
+          where: { userId: senderId },
+        },
+      },
+    });
+
+    if (!group) {
+      return res.status(404).json({ error: "Group not found" });
+    }
+
+    if (group.members.length === 0) {
+      return res.status(403).json({
+        error: "You are not a member of this group",
+      });
+    }
+
+    // ✅ SAVE MESSAGE
     const savedMessage = await prisma.message.create({
       data: {
         content,
@@ -55,13 +80,12 @@ export const sendMessage = async (req, res) => {
       groupId,
     };
 
-    // 🔥 Emit from backend (BEST PRACTICE)
+    // SOCKET EMIT
     io.to(groupId).emit("receiveMessage", formattedMessage);
 
     res.json(formattedMessage);
-
   } catch (err) {
-    console.error("Error sending message:", err);
-    res.status(500).json({ error: "Failed to send message" });
+    console.error("🔥 ERROR:", err);
+    res.status(500).json({ error: "Internal server error" });
   }
 };

@@ -35,7 +35,6 @@ io.on("connection", (socket) => {
   /** -------- LEAVE GROUP (IMPORTANT FIX) -------- **/
   socket.on("leaveGroup", (groupId) => {
     socket.leave(groupId);
-    console.log(`User ${socket.id} left group ${groupId}`);
   });
 
   /** -------- OPTIONAL: typing indicator -------- **/
@@ -65,5 +64,5 @@ app.use("/api/messages", messageRoutes);
 
 /** ---------------- START SERVER ---------------- **/
 server.listen(4000, () => {
-  console.log("🚀 Server running on port 4000");
+  console.log("Server running on port 4000");
 });
