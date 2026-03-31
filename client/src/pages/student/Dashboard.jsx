@@ -5,6 +5,7 @@ import { connectSocket, disconnectSocket } from "@/socket";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Sun, Moon } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 function Dashboard() {
   const [darkMode, setDarkMode] = useState(false);
@@ -15,6 +16,7 @@ function Dashboard() {
   const [currentUser, setCurrentUser] = useState(null);
   const [messagesByGroup, setMessagesByGroup] = useState({});
   const [drafts, setDrafts] = useState({});
+  const navigate = useNavigate();
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
@@ -185,7 +187,7 @@ function Dashboard() {
       className={`${darkMode ? "dark" : ""} h-screen flex transition-colors duration-300`}
     >
       {/* SIDEBAR */}
-      <aside className="w-80 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 flex flex-col justify-between transition-colors duration-300">
+      <aside className="w-80 bg-white dark:bg-[#0f172a] border-r border-gray-200 dark:border-gray-700 flex flex-col justify-between transition-colors duration-300">
         {/* TOP: User Info */}
         <div className="p-4 flex items-center gap-3 border-b border-gray-200 dark:border-gray-700">
           {currentUser && (
@@ -250,9 +252,12 @@ function Dashboard() {
       <div className="flex-1 flex flex-col bg-gray-50 dark:bg-[#0f172a] transition-colors duration-300">
         {/* Chat Header */}
         {selectedGroup && (
-          <div className="flex justify-between items-center p-4 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm transition-colors duration-300">
+          <div className="flex justify-between items-center p-4 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1e293b] shadow-sm transition-colors duration-300">
             <div>
-              <h2 className="font-semibold text-gray-800 dark:text-gray-100 text-lg">
+              <h2
+                className="font-semibold text-gray-800 dark:text-gray-100 text-lg cursor-pointer hover:underline"
+                onClick={() => navigate(`/groups/${selectedGroup.id}`)}
+              >
                 {selectedGroup.name}
               </h2>
               <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -311,7 +316,12 @@ function Dashboard() {
               className="flex-1 px-4 py-2 rounded-full bg-gray-100 dark:bg-gray-700 outline-none dark:text-white transition-colors duration-300"
               onKeyDown={(e) => e.key === "Enter" && handleSendMessage()}
             />
-            <Button onClick={handleSendMessage}>Send</Button>
+            <Button
+              onClick={handleSendMessage}
+              disabled={!drafts[selectedGroup?.id]?.trim()}
+            >
+              Send
+            </Button>
           </div>
         )}
       </div>

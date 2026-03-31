@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
 import Auth from "./pages/auth.jsx";
 import Dashboard from "./pages/student/Dashboard.jsx";
+import GroupDetails from "./component/student/groupDetails.jsx";
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
           {/* Your routes */}
           <Route path="/auth" element={<Auth />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/groups/:id" element={<GroupDetails />} />
         </Routes>
       </BrowserRouter>
     </div>

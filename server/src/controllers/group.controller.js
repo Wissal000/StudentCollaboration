@@ -131,3 +131,60 @@ export const joinGroup = async (req, res) => {
     res.status(500).json({ error: "Server error" });
   }
 };
+
+//get a group by id
+export const getGroupById = async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const group = await prisma.group.findUnique({
+      where: { id },
+      include: {
+        creator: { select: { id: true, name: true } },
+        members: { select: { userId: true } },
+      },
+    });
+
+    if (!group) {
+      return res.status(404).json({ error: "Group not found" });
+    }
+
+    // Add members count
+    const groupWithCount = {
+      ...group,
+      _count: {
+        members: group.members.length,
+      },
+    };
+
+    res.json(groupWithCount);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+
+//get all the members
+export const getGroupMembers = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const members = await prisma.groupMember.findMany({
+      where: { groupId: id },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
+      },
+    });
+
+    res.json(members);
+  } catch (err) {
+    res.status(500).json({ error: "Server error" });
+  }
+};
